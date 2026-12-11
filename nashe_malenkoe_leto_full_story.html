@@ -1,0 +1,1283 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наше маленькое лето</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+    background: #101523;
+    font-family: Georgia, serif;
+    color: #fff;
+}
+
+.game {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(
+        to bottom,
+        #17233c 0%,
+        #344d70 35%,
+        #e49a79 75%,
+        #f3bd83 100%
+    );
+}
+
+.stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(2px 2px at 12% 18%, #fff, transparent),
+        radial-gradient(2px 2px at 28% 30%, #fff, transparent),
+        radial-gradient(2px 2px at 46% 12%, #fff, transparent),
+        radial-gradient(2px 2px at 67% 24%, #fff, transparent),
+        radial-gradient(2px 2px at 82% 13%, #fff, transparent),
+        radial-gradient(2px 2px at 91% 35%, #fff, transparent),
+        radial-gradient(2px 2px at 55% 40%, #fff, transparent);
+    opacity: .8;
+}
+
+.sun {
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: #ffd59b;
+    box-shadow: 0 0 65px 20px rgba(255, 190, 125, .3);
+    top: 24%;
+    right: 17%;
+}
+
+.hill {
+    position: absolute;
+    width: 130%;
+    height: 38%;
+    bottom: 20%;
+    left: -15%;
+    border-radius: 50% 50% 0 0;
+    background: #526b69;
+}
+
+.hill.second {
+    width: 150%;
+    height: 30%;
+    bottom: 17%;
+    left: 20%;
+    background: #344f4c;
+}
+
+.ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 27%;
+    background: linear-gradient(#263b35, #172b29);
+}
+
+.tree {
+    position: absolute;
+    bottom: 22%;
+    width: 25px;
+    height: 150px;
+    background: #302c2a;
+    transform-origin: bottom;
+}
+
+.tree::before {
+    content: "";
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    background: #253b37;
+    border-radius: 50%;
+    left: -52px;
+    top: -95px;
+    box-shadow:
+        35px -25px 0 #2d4940,
+        -28px 5px 0 #304b40;
+}
+
+.tree.one {
+    left: 8%;
+    transform: scale(1.1);
+}
+
+.tree.two {
+    right: 9%;
+    transform: scale(.85);
+}
+
+/* Окно диалога */
+
+.dialogue-wrap {
+    position: absolute;
+    bottom: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(900px, 92%);
+    z-index: 5;
+    transition: opacity 1s;
+}
+
+.dialogue {
+    position: relative;
+    min-height: 160px;
+    padding: 30px 35px;
+    background: rgba(12, 17, 27, .91);
+    border: 2px solid rgba(245, 207, 165, .85);
+    outline: 1px solid rgba(245, 207, 165, .35);
+    outline-offset: 6px;
+    box-shadow: 0 12px 45px rgba(0,0,0,.4);
+}
+
+.dialogue::before,
+.dialogue::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-color: #f5cfa5;
+    border-style: solid;
+}
+
+.dialogue::before {
+    top: 7px;
+    left: 7px;
+    border-width: 2px 0 0 2px;
+}
+
+.dialogue::after {
+    bottom: 7px;
+    right: 7px;
+    border-width: 0 2px 2px 0;
+}
+
+.chapter-label {
+    color: #e9b98e;
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 17px;
+}
+
+.story-text {
+    font-size: clamp(17px, 2.3vw, 22px);
+    line-height: 1.65;
+    min-height: 65px;
+    color: #f5eee7;
+}
+
+.next {
+    position: absolute;
+    right: 22px;
+    bottom: 15px;
+    color: #e9b98e;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    user-select: none;
+    animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .35; }
+}
+
+/* Выбор ответа */
+
+.choices {
+    display: none;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.choices button {
+    background: rgba(233, 185, 142, 0.12);
+    border: 1px solid #e9b98e;
+    color: #f5eee7;
+    padding: 13px 28px;
+    font-family: Georgia, serif;
+    font-size: 17px;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.choices button:hover {
+    background: #e9b98e;
+    color: #171923;
+    transform: translateY(-3px);
+}
+
+/* Заставка главы */
+
+.title-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: #0b101b;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s;
+}
+
+.title-screen.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.title-screen.hide {
+    opacity: 0;
+}
+
+.title-small {
+    color: #d7a982;
+    font-size: 13px;
+    letter-spacing: 6px;
+    margin-bottom: 25px;
+}
+
+.title-main {
+    font-size: clamp(32px, 6vw, 58px);
+    font-weight: normal;
+    color: #f4e4d3;
+    margin-bottom: 18px;
+}
+
+.title-sub {
+    color: #a9a9b5;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+@media (max-width: 600px) {
+    .dialogue {
+        padding: 24px 22px 38px;
+        min-height: 175px;
+    }
+
+    .dialogue-wrap {
+        bottom: 6%;
+    }
+
+    .tree.one {
+        transform: scale(.7);
+    }
+
+    .tree.two {
+        transform: scale(.6);
+    }
+
+    .choices button {
+        padding: 12px 20px;
+        font-size: 15px;
+    }
+}
+.main-menu {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background:
+        linear-gradient(rgba(9, 14, 25, .48), rgba(9, 14, 25, .82));
+    transition: opacity 1s, visibility 1s;
+}
+
+.main-menu.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.menu-content {
+    width: 90%;
+    max-width: 650px;
+    animation: menuAppear 1.5s ease both;
+}
+
+.menu-overline {
+    color: #e9b98e;
+    letter-spacing: 6px;
+    font-size: 12px;
+    margin-bottom: 25px;
+}
+
+.menu-content h1 {
+    color: #fff0df;
+    font-size: clamp(38px, 7vw, 68px);
+    font-weight: normal;
+    line-height: 1.15;
+    text-shadow: 0 5px 25px rgba(0,0,0,.4);
+}
+
+.menu-line {
+    width: 75px;
+    height: 1px;
+    background: #e9b98e;
+    margin: 28px auto;
+}
+
+.menu-content p {
+    color: #e1d5ca;
+    font-size: 17px;
+    margin-bottom: 38px;
+}
+
+#startButton {
+    padding: 16px 38px;
+    background: rgba(233,185,142,.12);
+    border: 1px solid #e9b98e;
+    color: #fff0df;
+    font-family: Georgia, serif;
+    font-size: 17px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+#startButton:hover {
+    background: #e9b98e;
+    color: #17202c;
+    transform: translateY(-3px);
+}
+
+.menu-footer {
+    margin-top: 65px;
+    color: rgba(255,255,255,.55);
+    font-size: 10px;
+    letter-spacing: 4px;
+}
+
+@keyframes menuAppear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Карта истории — отдельная сцена между вступлением и главами */
+.map-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(14px, 3vw, 38px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .8s ease, visibility .8s ease;
+    background:
+        radial-gradient(ellipse at 50% 42%, rgba(52, 75, 67, .22), transparent 58%),
+        linear-gradient(145deg, rgba(7, 13, 20, .94), rgba(13, 24, 29, .97));
+}
+.map-screen.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+.map-shell {
+    position: relative;
+    width: min(1180px, 100%);
+    height: min(790px, 92vh);
+    min-height: 570px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+    border: 1px solid rgba(220, 190, 145, .32);
+    background: linear-gradient(135deg, rgba(19, 34, 36, .97), rgba(12, 24, 29, .98));
+    box-shadow: 0 28px 90px rgba(0,0,0,.5), inset 0 0 80px rgba(201,164,113,.035);
+}
+.map-shell::before, .map-shell::after {
+    content: "";
+    position: absolute;
+    width: 42px; height: 42px;
+    z-index: 4;
+    pointer-events: none;
+    border-color: rgba(224, 190, 143, .75);
+    border-style: solid;
+}
+.map-shell::before { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+.map-shell::after { right: 10px; bottom: 10px; border-width: 0 1px 1px 0; }
+.map-heading {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+    padding: 27px 34px 18px;
+    border-bottom: 1px solid rgba(224,190,143,.14);
+}
+.map-kicker {
+    color: #c9a77d;
+    font: 10px/1.4 Arial, sans-serif;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+}
+.map-heading h2 {
+    color: #f0e5d5;
+    font: normal clamp(25px, 3vw, 36px)/1.1 Georgia, serif;
+    letter-spacing: -.025em;
+}
+.map-heading p {
+    color: rgba(230,220,205,.57);
+    font: 12px/1.5 Arial, sans-serif;
+    letter-spacing: .08em;
+    margin-top: 8px;
+}
+.map-count {
+    color: #d7bd99;
+    white-space: nowrap;
+    font: 10px/1.4 Arial, sans-serif;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+}
+.map-stage {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 18% 25%, rgba(91,117,91,.18), transparent 28%),
+        radial-gradient(ellipse at 77% 76%, rgba(76,105,87,.16), transparent 30%),
+        #172b2c;
+}
+.map-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .16;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.23'/%3E%3C/svg%3E");
+    pointer-events: none;
+}
+.map-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.map-contour {
+    fill: none;
+    stroke: rgba(178,190,150,.13);
+    stroke-width: 1.15;
+}
+.map-river {
+    fill: none;
+    stroke: #668f91;
+    stroke-width: 27;
+    opacity: .28;
+}
+.map-river-edge {
+    fill: none;
+    stroke: rgba(157,194,183,.36);
+    stroke-width: 1.2;
+}
+.map-route-shadow {
+    fill: none;
+    stroke: rgba(7,13,16,.65);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.map-route {
+    fill: none;
+    stroke: #d7b17e;
+    stroke-width: 2.4;
+    stroke-dasharray: 3 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 5px rgba(222,177,119,.45));
+}
+.map-place {
+    position: absolute;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    padding: 0;
+    color: #f1e7d8;
+    background: transparent;
+    font-family: Georgia, serif;
+    text-align: left;
+    cursor: pointer;
+    transition: transform .25s ease, opacity .25s ease;
+}
+.map-place:hover:not(:disabled) { transform: translate(-50%, -50%) scale(1.045); }
+.map-place:disabled { cursor: default; opacity: .42; filter: saturate(.55); }
+.map-place .pin {
+    position: relative;
+    flex: 0 0 39px;
+    width: 39px; height: 39px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(231,194,145,.8);
+    border-radius: 50%;
+    color: #f4dfc2;
+    background: rgba(19,34,35,.93);
+    box-shadow: 0 0 0 5px rgba(217,180,132,.08), 0 5px 18px rgba(0,0,0,.35);
+    font: 11px Arial, sans-serif;
+    letter-spacing: .08em;
+}
+.map-place.available .pin {
+    background: #d4ae7d;
+    color: #172528;
+    box-shadow: 0 0 0 6px rgba(212,174,125,.13), 0 0 28px rgba(212,174,125,.3);
+}
+.map-place.available .pin::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border: 1px solid rgba(222,185,139,.55);
+    border-radius: 50%;
+    animation: pinPulse 2.8s ease-out infinite;
+}
+.map-place.completed .pin {
+    background: #8d9d80;
+    border-color: #b7c1a5;
+    color: #142321;
+}
+@keyframes pinPulse {
+    0% { transform: scale(.88); opacity: .75; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
+.place-copy { display: block; min-width: 105px; text-shadow: 0 2px 9px rgba(0,0,0,.8); }
+.place-copy strong {
+    display: block;
+    font-size: clamp(12px, 1.25vw, 15px);
+    font-weight: normal;
+    line-height: 1.25;
+}
+.place-copy small {
+    display: block;
+    margin-top: 4px;
+    color: rgba(225,213,193,.57);
+    font: 9px/1.3 Arial, sans-serif;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+.place-1 { left: 17%; top: 24%; }
+.place-2 { left: 30%; top: 45%; }
+.place-3 { left: 63%; top: 22%; }
+.place-4 { left: 80%; top: 54%; }
+.place-5 { left: 54%; top: 78%; }
+.place-6 { left: 84%; top: 83%; }
+.map-compass {
+    position: absolute;
+    right: 27px; top: 24px;
+    width: 48px; height: 48px;
+    z-index: 2;
+    display: grid; place-items: center;
+    color: rgba(224,194,153,.68);
+    border: 1px solid rgba(224,194,153,.22);
+    border-radius: 50%;
+    font: 10px Arial, sans-serif;
+    letter-spacing: .1em;
+}
+.map-compass::before {
+    content: "";
+    position: absolute;
+    width: 1px; height: 29px;
+    background: linear-gradient(transparent, #d6b17e, transparent);
+    transform: rotate(45deg);
+}
+.map-bottom {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 15px 32px 19px;
+    border-top: 1px solid rgba(224,190,143,.14);
+    color: rgba(229,219,203,.58);
+    font: 10px/1.5 Arial, sans-serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.map-bottom .map-hint { color: #c9a77d; }
+.map-progress {
+    width: 118px; height: 2px;
+    background: rgba(220,190,145,.17);
+    overflow: hidden;
+    margin-left: 9px;
+    display: inline-block;
+    vertical-align: middle;
+}
+.map-progress span {
+    display: block; height: 100%; width: 0;
+    background: #d7b17e;
+    transition: width .5s ease;
+}
+.ending-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 18;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+    background:
+        radial-gradient(ellipse at 50% 42%, rgba(92,112,92,.2), transparent 42%),
+        linear-gradient(145deg, #0b121a, #172b2b);
+    opacity: 0; visibility: hidden;
+    transition: opacity 1.2s ease, visibility 1.2s ease;
+}
+.ending-screen.visible { opacity: 1; visibility: visible; }
+.ending-inner { max-width: 680px; animation: menuAppear 1.4s ease both; }
+.ending-kicker {
+    color: #d0ad82; font: 10px Arial,sans-serif;
+    letter-spacing: .38em; margin-bottom: 25px;
+}
+.ending-title {
+    color: #f2e6d6; font: normal clamp(36px, 7vw, 66px)/1.1 Georgia,serif;
+}
+.ending-rule { width: 64px; height: 1px; background: #c9a77d; margin: 28px auto; }
+.ending-copy {
+    color: rgba(239,229,214,.78);
+    font: 17px/1.8 Georgia,serif;
+}
+.ending-sign {
+    margin-top: 34px; color: #d7b17e;
+    font: italic 19px Georgia,serif;
+}
+@media (max-width: 700px) {
+    .map-screen { padding: 0; }
+    .map-shell { height: 100vh; min-height: 0; border-left: 0; border-right: 0; }
+    .map-heading { padding: 25px 22px 15px; align-items: start; }
+    .map-heading p { max-width: 240px; font-size: 11px; }
+    .map-count { font-size: 8px; letter-spacing: .1em; }
+    .map-stage { min-height: 0; }
+    .map-place { gap: 7px; }
+    .map-place .pin { width: 33px; height: 33px; flex-basis: 33px; font-size: 10px; }
+    .place-copy { min-width: 78px; }
+    .place-copy strong { font-size: 11px; }
+    .place-copy small { font-size: 7px; letter-spacing: .1em; }
+    .place-1 { left: 17%; top: 24%; }
+    .place-2 { left: 30%; top: 45%; }
+    .place-3 { left: 63%; top: 22%; }
+    .place-4 { left: 80%; top: 54%; }
+    .place-5 { left: 54%; top: 78%; }
+    .place-6 { left: 84%; top: 83%; }
+    .map-compass { right: 16px; top: 14px; transform: scale(.8); }
+    .map-bottom { padding: 13px 20px 17px; font-size: 8px; letter-spacing: .08em; }
+    .map-progress { width: 70px; }
+}
+@media (max-width: 390px) {
+    .map-heading h2 { font-size: 24px; }
+    .map-heading { padding-left: 17px; padding-right: 17px; }
+    .place-copy { min-width: 65px; }
+    .place-copy strong { font-size: 10px; }
+    .map-place .pin { width: 29px; height: 29px; flex-basis: 29px; }
+}
+
+
+/* Светлый летний атлас — переопределения палитры карты */
+.map-shell {
+    border-color: rgba(116, 128, 94, .42);
+    background: linear-gradient(145deg, #f0eadb 0%, #e5e0cd 52%, #d9dfcf 100%);
+    box-shadow: 0 24px 70px rgba(37, 49, 37, .22), inset 0 0 70px rgba(255,255,255,.28);
+}
+.map-shell::before, .map-shell::after { border-color: rgba(117, 132, 98, .72); }
+.map-heading { border-bottom-color: rgba(100, 119, 88, .22); }
+.map-kicker { color: #78845f; }
+.map-heading h2 { color: #344536; }
+.map-heading p { color: rgba(57, 72, 54, .72); }
+.map-count { color: #697751; }
+.map-stage {
+    background:
+        radial-gradient(ellipse at 18% 25%, rgba(181,196,157,.58), transparent 31%),
+        radial-gradient(ellipse at 78% 72%, rgba(191,205,177,.58), transparent 34%),
+        linear-gradient(135deg, #e8e4d1 0%, #dce4d3 48%, #e9e1cb 100%);
+}
+.map-stage::before { opacity: .09; }
+.map-contour { stroke: rgba(112, 132, 96, .34); }
+.map-river { stroke: #9dbbb0; opacity: .62; }
+.map-river-edge { stroke: rgba(107, 151, 139, .62); }
+.map-route-shadow { stroke: rgba(73, 83, 59, .25); }
+.map-route {
+    stroke: #b48a54;
+    stroke-width: 3;
+    filter: drop-shadow(0 1px 2px rgba(255,255,255,.72));
+}
+.map-place { color: #354536; }
+.map-place .pin {
+    border-color: rgba(106, 124, 88, .82);
+    color: #4a5b43;
+    background: rgba(244, 241, 225, .96);
+    box-shadow: 0 0 0 5px rgba(110, 132, 91, .13), 0 4px 14px rgba(55, 70, 49, .16);
+}
+.map-place.available .pin {
+    background: #b98f5b;
+    color: #fff9ec;
+    border-color: #9d794c;
+    box-shadow: 0 0 0 6px rgba(178, 139, 86, .17), 0 0 22px rgba(178, 139, 86, .22);
+}
+.place-copy strong { color: #354536; text-shadow: 0 1px rgba(255,255,255,.7); }
+.place-copy small { color: rgba(65, 81, 59, .76); }
+.map-compass {
+    color: #74805f;
+    border-color: rgba(112, 130, 91, .4);
+}
+.map-compass::before { background: linear-gradient(transparent, #a9824f, transparent); }
+.map-bottom {
+    color: rgba(57, 72, 54, .72);
+    border-top-color: rgba(100, 119, 88, .22);
+}
+.map-bottom .map-hint { color: #78845f; }
+.map-progress { background: rgba(105, 124, 86, .2); }
+.map-progress span { background: #b48a54; }
+
+/* Подписи справа развёрнуты внутрь карты, чтобы не обрезаться */
+.place-4, .place-6 { flex-direction: row-reverse; text-align: right; }
+
+@media (max-width: 700px) {
+    .map-shell { background: linear-gradient(160deg, #f0eadb, #dce4d3); }
+    .map-stage {
+        background:
+            radial-gradient(ellipse at 18% 25%, rgba(181,196,157,.58), transparent 31%),
+            radial-gradient(ellipse at 78% 72%, rgba(191,205,177,.58), transparent 34%),
+            linear-gradient(135deg, #e8e4d1 0%, #dce4d3 48%, #e9e1cb 100%);
+    }
+    .place-4, .place-6 { flex-direction: row-reverse; }
+}
+
+
+
+/* Переходы между главами */
+.chapter-transition {
+    position: absolute; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 28px; text-align: center; color: #f4e4d3;
+    background: radial-gradient(ellipse at 50% 45%, #344459 0%, #172337 52%, #090f1c 100%);
+    opacity: 0; visibility: hidden; transition: opacity .65s ease, visibility .65s ease;
+}
+.chapter-transition.visible { opacity: 1; visibility: visible; }
+.chapter-transition .transition-star { font-size: 32px; color: #e5cda9; text-shadow: 0 0 30px #e5cda9; animation: transitionPulse 1.8s ease-in-out infinite; }
+.chapter-transition .transition-kicker { margin: 24px 0 18px; color: #d4bd9b; font: 10px 'DM Mono', monospace; letter-spacing: .28em; }
+.chapter-transition h2 { max-width: 760px; font: 500 clamp(30px,5vw,54px)/1.16 'Playfair Display', Georgia, serif; }
+.chapter-transition p { margin-top: 18px; color: #c5b7a4; font: 13px Manrope, sans-serif; }
+.chapter-transition .transition-rule { width: 140px; height: 1px; margin-top: 30px; background: linear-gradient(90deg, transparent, #e5cda9, transparent); transform-origin: center; animation: transitionRule 1.5s ease both; }
+@keyframes transitionPulse { 50% { transform: scale(1.18); opacity: .58; } }
+@keyframes transitionRule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dialogue-wrap { transition: opacity .75s ease, transform .75s ease; }
+.dialogue-wrap.typing-in { animation: dialogueEnter .55s ease both; }
+@keyframes dialogueEnter { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div class="stars"></div>
+    <div class="sun"></div>
+
+    <div class="hill"></div>
+    <div class="hill second"></div>
+    <div class="ground"></div>
+
+    <div class="tree one"></div>
+    <div class="tree two"></div>
+
+<div class="main-menu" id="mainMenu">
+    <div class="menu-content">
+        <div class="menu-overline">ОДНА ИСТОРИЯ НА ДВОИХ</div>
+        <h1>Наше маленькое лето</h1>
+        <div class="menu-line"></div>
+        <p>История, которую хочется пережить снова</p>
+        <button id="startButton">Начать историю</button>
+        <div class="menu-footer">СОЗДАНО С ЛЮБОВЬЮ ❤️</div>
+    </div>
+</div>
+
+
+
+    <section class="map-screen" id="mapScreen" aria-label="Карта нашей истории">
+        <div class="map-shell">
+            <header class="map-heading">
+                <div>
+                    <div class="map-kicker">АТЛАС НАШИХ ВОСПОМИНАНИЙ</div>
+                    <h2>Места, где мы стали «мы»</h2>
+                    <p>У каждой дороги есть своя история. Эта — наша.</p>
+                </div>
+                <div class="map-count">
+                    ПУТЬ ПРОЙДЕН
+                    <span class="map-progress"><span id="mapProgressBar"></span></span>
+                    <span id="mapProgressText">0 / 6</span>
+                </div>
+            </header>
+
+            <div class="map-stage">
+                <svg class="map-art" viewBox="0 0 1100 620" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="riverTone" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#b9c9b5"/>
+                            <stop offset="1" stop-color="#8eaaa0"/>
+                        </linearGradient>
+                        <linearGradient id="routeTone" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#e4c28f"/>
+                            <stop offset="1" stop-color="#ae8050"/>
+                        </linearGradient>
+                        <pattern id="fieldLines" width="70" height="70" patternUnits="userSpaceOnUse">
+                            <path d="M0 70 Q35 35 70 0" fill="none" stroke="#829477" stroke-opacity=".19" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <rect width="1100" height="620" fill="url(#fieldLines)"/>
+                    <g class="map-contour">
+                        <path d="M-50 95 C120 10 230 160 365 86 S610 15 755 100 980 165 1160 70"/>
+                        <path d="M-45 115 C125 30 230 180 370 106 S610 35 755 120 980 185 1160 90"/>
+                        <path d="M-60 145 C120 60 250 210 390 136 S620 65 770 150 1000 215 1170 120"/>
+                        <path d="M-60 410 C100 320 250 460 385 390 S650 310 785 400 980 485 1160 370"/>
+                        <path d="M-60 435 C100 345 250 485 385 415 S650 335 785 425 980 510 1160 395"/>
+                        <path d="M-60 460 C100 370 250 510 385 440 S650 360 785 450 980 535 1160 420"/>
+                        <path d="M160 -30 C250 90 170 190 265 285 S340 470 250 660"/>
+                        <path d="M185 -30 C275 90 195 190 290 285 S365 470 275 660"/>
+                        <path d="M890 -40 C790 80 900 190 820 290 S760 480 875 660"/>
+                        <path d="M920 -40 C820 80 930 190 850 290 S790 480 905 660"/>
+                    </g>
+                    <path class="map-river" d="M-30 320 C120 275 160 360 260 330 S390 245 500 285 650 390 760 335 930 245 1130 300"/>
+                    <path class="map-river-edge" d="M-30 307 C120 262 160 347 260 317 S390 232 500 272 650 377 760 322 930 232 1130 287"/>
+                    <path class="map-river-edge" d="M-30 333 C120 288 160 373 260 343 S390 258 500 298 650 403 760 348 930 258 1130 313"/>
+                    <g fill="#81917a" opacity=".34">
+                        <path d="M80 80 l22 -12 18 12 -8 23 -25 4z M125 115 l16 -9 19 14 -8 21 -22 -3z M935 105 l25 -10 18 20 -14 22 -24 -8z"/>
+                        <path d="M900 440 l24 -13 22 17 -8 24 -29 2z M130 485 l20 -11 22 15 -9 22 -25 0z M590 70 l19 -12 19 17 -10 20 -23 -5z"/>
+                    </g>
+                    <g fill="#829477" stroke="#657d65" stroke-opacity=".65" stroke-width="1">
+                        <path d="M45 210 l18 -36 18 36z M72 230 l22 -43 22 43z M104 207 l17 -34 17 34z"/>
+                        <path d="M980 190 l19 -38 19 38z M1010 218 l24 -47 24 47z M1040 190 l18 -36 18 36z"/>
+                        <path d="M330 520 l20 -40 20 40z M360 540 l23 -45 23 45z M390 520 l18 -36 18 36z"/>
+                        <path d="M720 115 l18 -36 18 36z M750 135 l23 -45 23 45z M780 112 l17 -34 17 34z"/>
+                    </g>
+                    <g fill="#d2b58b" opacity=".48">
+                        <circle cx="185" cy="170" r="2"/><circle cx="210" cy="190" r="1.5"/><circle cx="850" cy="170" r="2"/>
+                        <circle cx="890" cy="195" r="1.5"/><circle cx="540" cy="500" r="2"/><circle cx="575" cy="520" r="1.5"/>
+                    </g>
+                    <path class="map-route-shadow" d="M187 149 C245 177 292 255 330 279 C405 330 555 151 693 136 C780 125 835 250 880 335 C850 410 700 465 594 484 C700 510 820 525 924 515"/>
+                    <path class="map-route" d="M187 149 C245 177 292 255 330 279 C405 330 555 151 693 136 C780 125 835 250 880 335 C850 410 700 465 594 484 C700 510 820 525 924 515"/>
+                    <g fill="#8d815f" opacity=".65" font-family="Georgia,serif" font-style="italic">
+                        <text x="52" y="390" font-size="17">тихая речка</text>
+                        <text x="850" y="575" font-size="15">дорога домой</text>
+                        <text x="425" y="75" font-size="14">летние вечера</text>
+                    </g>
+                    <g fill="none" stroke="#c6a77d" stroke-opacity=".4">
+                        <circle cx="1010" cy="80" r="27"/><path d="M1010 48 V112 M978 80 H1042"/>
+                    </g>
+                </svg>
+
+                <div class="map-compass">N</div>
+
+                <button class="map-place place-1" data-chapter="0" type="button">
+                    <span class="pin">01</span><span class="place-copy"><strong>Летние улицы</strong><small>С чего всё началось</small></span>
+                </button>
+                <button class="map-place place-2" data-chapter="1" type="button" disabled>
+                    <span class="pin">02</span><span class="place-copy"><strong>Ещё пять минут</strong><small>Не хотелось уходить</small></span>
+                </button>
+                <button class="map-place place-3" data-chapter="2" type="button" disabled>
+                    <span class="pin">03</span><span class="place-copy"><strong>Тот самый вечер</strong><small>Один важный вопрос</small></span>
+                </button>
+                <button class="map-place place-4" data-chapter="3" type="button" disabled>
+                    <span class="pin">04</span><span class="place-copy"><strong>Та самая</strong><small>Когда мы стали «мы»</small></span>
+                </button>
+                <button class="map-place place-5" data-chapter="4" type="button" disabled>
+                    <span class="pin">05</span><span class="place-copy"><strong>4 сентября</strong><small>День перед разлукой</small></span>
+                </button>
+                <button class="map-place place-6" data-chapter="5" type="button" disabled>
+                    <span class="pin">06</span><span class="place-copy"><strong>Снова рядом</strong><small>Ожидание встречи</small></span>
+                </button>
+            </div>
+
+            <footer class="map-bottom">
+                <span>НАША ИСТОРИЯ · НАШИ МЕСТА</span>
+                <span class="map-hint">Выбери отмеченную точку, чтобы продолжить</span>
+            </footer>
+        </div>
+    </section>
+
+    <section class="ending-screen" id="endingScreen">
+        <div class="ending-inner">
+            <div class="ending-kicker">ОДНА ИСТОРИЯ НА ДВОИХ</div>
+            <h2 class="ending-title">И это только начало</h2>
+            <div class="ending-rule"></div>
+            <p class="ending-copy">Некоторые места остаются на карте.<br>А некоторые люди — в сердце, где бы они ни были.</p>
+            <div class="ending-sign">Люблю тебя, матурым. ❤️</div>
+        </div>
+    </section>
+
+    <div class="dialogue-wrap" id="dialogueWrap">
+        <div class="dialogue">
+            <div class="chapter-label">НАШЕ МАЛЕНЬКОЕ ЛЕТО</div>
+            <div class="story-text" id="storyText"></div>
+            <div class="next" id="nextButton">ДАЛЕЕ ▼</div>
+
+            <div class="choices" id="choices">
+                <button onclick="chooseAnswer('Да')">Да</button>
+                <button onclick="chooseAnswer('Я согласна')">Я согласна</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="title-screen" id="titleScreen">
+        <div class="title-small">ГЛАВА 1</div>
+        <div class="title-main">Наше маленькое лето</div>
+        <div class="title-sub">Всё только начиналось...</div>
+    </div>
+    <div class="chapter-transition" id="chapterTransition" aria-live="polite">
+        <div class="transition-star">✦</div>
+        <div class="transition-kicker">ОДНА ГЛАВА ОСТАЛАСЬ ПОЗАДИ</div>
+        <h2 id="transitionHeading">Каждый момент ведёт нас дальше</h2>
+        <p>Возвращаемся к карте наших воспоминаний</p>
+        <div class="transition-rule"></div>
+    </div>
+
+</div>
+
+<script>
+const intro = [
+    "Мы знали друг друга уже около двух лет. Но тогда я даже не мог представить, что однажды у нас появится своя история.",
+    "Всё постепенно изменилось летом. Мы стали чаще проводить время вместе, гулять, разговаривать и узнавать друг друга ближе.",
+    "Мы могли часами бродить по улицам, бегать, смеяться и совершенно не замечать, как быстро проходит время.",
+    "И незаметно для себя я начал ждать каждой новой встречи. Мне хотелось проводить время именно с тобой."
+];
+
+const chapters = [
+    {
+        title: "Наше маленькое лето",
+        subtitle: "Всё только начиналось...",
+        story: [
+            "Мы знали друг друга уже около двух лет, но тогда я даже не думал, что однажды между нами всё изменится. Этим летом мы начали чаще гулять вместе с Элиной, и я постепенно стал замечать тебя совсем по-другому.",
+            "Ты казалась мне доброй, милой и очень смешной. Я всё чаще ловил себя на мысли, что жду именно той прогулки, на которой снова увижу тебя. Иногда я приносил тебе цветы — просто потому, что хотелось порадовать.",
+            "Мы бродили по деревне, бегали, шутили и могли смеяться над самыми обычными вещами. Рядом с тобой даже привычные места становились особенными.",
+            "А потом были те вечера под звёздами. Мы смотрели на небо, разговаривали обо всём, а после могли пойти к тебе домой, лежать рядом, обниматься и смеяться. Я ещё не знал, куда приведёт нас это лето, но уже очень не хотел, чтобы оно заканчивалось."
+        ]
+    },
+    {
+        title: "Ещё пять минут",
+        subtitle: "Когда не хотелось расставаться...",
+        story: [
+            "Сначала наши объятия были совсем короткими. Но постепенно они становились всё длиннее, и отпускать тебя после встречи хотелось всё меньше.",
+            "Обычное «спасибо» однажды сменилось поцелуем в щёку. Вроде бы маленькая мелочь, но для меня она значила очень много.",
+            "Мы могли долго гулять по деревне, разговаривать обо всём подряд и не замечать, как летит время. Иногда хотелось просто остановиться где-нибудь рядом и никуда не спешить.",
+            "А когда приходило время расходиться, появлялось это знакомое: «Давай ещё пять минут посидим». И эти пять минут почему-то всегда хотелось растянуть ещё немного.",
+            "Наверное, именно так я и понял, что самые ценные моменты — не какие-то особенные события, а простое время рядом с тобой."
+        ]
+    },
+    {
+        title: "Так мы теперь вместе?",
+        subtitle: "Тот самый вечер...",
+        story: [
+            "К тому времени между нами уже было столько чувств, что, кажется, мы оба понимали: это давно стало чем-то большим, чем просто дружба.",
+            "В тот вечер мы были в моём маленьком домике. Лежали рядом, обнимались, разговаривали и смеялись. Всё было так привычно и одновременно так важно, что совсем не хотелось, чтобы вечер заканчивался.",
+            "И вдруг ты сказала: «Как после такого мы ещё не встретимся?»",
+            "Я немного волновался. Сердце билось быстрее, но я всё-таки решился спросить тебя.",
+            "«Яна, ты будешь моей девушкой?»"
+        ]
+    }
+    ,
+    {
+        title: "Та самая",
+        subtitle: "Когда я понял, насколько ты мне дорога...",
+        story: [
+            "После того вечера многое вроде бы осталось прежним. Мы всё так же гуляли, разговаривали, шутили и проводили время вместе. Но теперь я точно знал, что мы друг у друга есть.",
+            "Мне нравилось обнимать тебя, держать за руку и просто находиться рядом. Я всегда был человеком, которому важны прикосновения, и рядом с тобой это ощущалось особенно сильно.",
+            "А ещё у тебя невероятно красивые глаза. Иногда я мог просто смотреть в них, забывая обо всём вокруг.",
+            "Ты называла меня «любиме мой», а я тебя — «матурым». Даже эти маленькие слова стали частью нашего собственного мира.",
+            "Бывали моменты, когда я ошибался и мне самому было стыдно за своё поведение. Но ты оставалась рядом, и я чувствовал твою поддержку.",
+            "Постепенно я всё больше убеждался в одной простой мысли: ты именно тот человек, которого мне так хотелось встретить.",
+            "И чем больше времени мы проводили вместе, тем сильнее я понимал, насколько ты стала важной частью моей жизни. ❤️"
+        ]
+    }
+    ,
+    {
+        title: "Между нами километры",
+        subtitle: "Даже расстояние не изменило нас...",
+        story: [
+            "Но лето не могло длиться вечно. Наступил момент, когда тебе нужно было улетать домой, а мне оставаться у себя.",
+            "Твой отъезд всё ближе приближался, хотя до последнего не хотелось об этом думать. Особенно запомнилось 4 сентября — день, когда мы в последний раз были вместе перед твоим отъездом.",
+            "Мы были на дне рождения папы Элины и старались провести друг с другом как можно больше времени. Наверное, тогда мне ещё не до конца верилось, что совсем скоро между нами окажутся тысячи километров.",
+            "Сначала я думал, что просто подожду до мая и снова тебя увижу. Но со временем стало понятно, насколько сильно мне не хватает обычных вещей: твоих объятий, твоего присутствия и возможности просто подойти к тебе.",
+            "Я ведь всегда любил обниматься. Но со временем понял, что мне не нужны объятия от кого-то другого. Мне хотелось обнимать именно тебя.",
+            "Несмотря на расстояние, мы продолжали общаться с самого утра и до поздней ночи. Переписывались, созванивались и делились друг с другом даже самыми обычными мелочами.",
+            "Иногда мы могли просто сидеть на звонке, смотреть друг на друга, заниматься своими делами и почти ничего не говорить. И даже такие моменты делали меня счастливее.",
+            "А потом я решил купить билет в Сургут на Новый год. Я хотел сделать тебе сюрприз, но долго скрывать это не получилось. Когда ты узнала, то очень обрадовалась.",
+            "Мы начали представлять, как будем гулять, ходить на каток, в кино и просто проводить время вместе. И с каждым днём ожидание становилось всё сильнее.",
+            "И вот этот день наконец настал. После долгого ожидания, километров между нами и бесконечных разговоров о том, как мы скоро увидимся, мы всё-таки дождались. Теперь до нашей встречи оставались уже не недели и не дни, а совсем немного. И впервые за долгое время мне больше не нужно было просто представлять, как я снова тебя обниму. Скоро это наконец случится. ❤️"
+        ]
+    }
+    ,
+    {
+        title: "И это только начало",
+        subtitle: "Наша история продолжается...",
+        story: [
+            "Иногда я вспоминаю, с чего всё началось, и даже не верится, сколько всего произошло с тех обычных летних прогулок.",
+            "Тогда я ещё не знал, что однажды ты станешь настолько важной частью моей жизни.",
+            "Я не знаю, сколько всего нас ждёт впереди, сколько будет встреч, прогулок и новых воспоминаний. Но я точно знаю одно: я очень рад, что этим летом всё сложилось именно так.",
+            "Спасибо тебе за наше маленькое лето, за все улыбки, объятия, разговоры и за то, что ты есть в моей жизни.",
+            "Люблю тебя, матурым. ❤️"
+        ]
+    }
+
+
+
+];
+
+let chapterIndex = 0;
+let currentStory = intro;
+let index = 0;
+let typing = false;
+let typingTimer = null;
+let currentText = "";
+let waitingForChoice = false;
+
+const storyText = document.getElementById("storyText");
+const mainMenu = document.getElementById("mainMenu");
+const startButton = document.getElementById("startButton");
+
+const nextButton = document.getElementById("nextButton");
+const titleScreen = document.getElementById("titleScreen");
+const dialogueWrap = document.getElementById("dialogueWrap");
+const choices = document.getElementById("choices");
+const mapScreen = document.getElementById("mapScreen");
+const mapPlaces = [...document.querySelectorAll(".map-place")];
+const mapProgressBar = document.getElementById("mapProgressBar");
+const mapProgressText = document.getElementById("mapProgressText");
+const endingScreen = document.getElementById("endingScreen");
+const chapterTransition = document.getElementById("chapterTransition");
+const transitionHeading = document.getElementById("transitionHeading");
+let transitionTimer = null;
+let unlockedChapter = 0;
+let completedCount = 0;
+
+
+dialogueWrap.style.opacity = "0";
+
+startButton.addEventListener("click", () => {
+    mainMenu.classList.add("hidden");
+    window.setTimeout(() => {
+        dialogueWrap.style.opacity = "1";
+        showLine();
+    }, 800);
+});
+
+function typeText(text) {
+    clearInterval(typingTimer);
+
+    currentText = text;
+    storyText.textContent = "";
+    typing = true;
+
+    let letter = 0;
+
+    typingTimer = setInterval(() => {
+        storyText.textContent += text[letter];
+        letter++;
+
+        if (letter >= text.length) {
+            clearInterval(typingTimer);
+            typing = false;
+        }
+    }, 28);
+}
+
+function showLine() {
+    if (index < currentStory.length) {
+        typeText(currentStory[index]);
+    }
+}
+
+function updateMap() {
+    completedCount = Math.max(completedCount, unlockedChapter);
+    mapPlaces.forEach((place, i) => {
+        const isUnlocked = i <= unlockedChapter;
+        const isCompleted = i < unlockedChapter;
+        place.disabled = !isUnlocked;
+        place.classList.toggle("available", isUnlocked && !isCompleted);
+        place.classList.toggle("completed", isCompleted);
+        const pin = place.querySelector(".pin");
+        if (pin) pin.textContent = isCompleted ? "✓" : String(i + 1).padStart(2, "0");
+    });
+    mapProgressBar.style.width = `${(completedCount / chapters.length) * 100}%`;
+    mapProgressText.textContent = `${completedCount} / ${chapters.length}`;
+}
+
+function showChapterTransition() {
+    const messages = [
+        "Лето становится ближе",
+        "Некоторые слова уже невозможно не сказать",
+        "С этого вечера мы уже не просто друзья",
+        "Впереди нас ждёт расстояние",
+        "До новой встречи осталось совсем немного"
+    ];
+    transitionHeading.textContent = messages[Math.min(chapterIndex, messages.length - 1)];
+    dialogueWrap.style.opacity = "0";
+    mapScreen.classList.remove("visible");
+    chapterTransition.classList.add("visible");
+    clearTimeout(transitionTimer);
+    transitionTimer = setTimeout(() => {
+        chapterTransition.classList.remove("visible");
+        showMap();
+    }, 1750);
+}
+
+function showMap() {
+    dialogueWrap.style.opacity = "0";
+    titleScreen.classList.remove("show", "hide");
+    endingScreen.classList.remove("visible");
+    updateMap();
+    mapScreen.classList.add("visible");
+}
+
+function openChapter(chapterNumber) {
+    if (chapterNumber > unlockedChapter || chapterNumber >= chapters.length) return;
+    chapterIndex = chapterNumber;
+    mapScreen.classList.remove("visible");
+    showChapterTitle();
+}
+
+mapPlaces.forEach((place) => {
+    place.addEventListener("click", () => openChapter(Number(place.dataset.chapter)));
+});
+
+function showChapterTitle() {
+    clearTimeout(transitionTimer);
+    chapterTransition.classList.remove("visible");
+    dialogueWrap.style.opacity = "0";
+    mapScreen.classList.remove("visible");
+
+    const chapter = chapters[chapterIndex];
+    document.querySelector(".chapter-label").textContent = chapter.title;
+
+    titleScreen.innerHTML = `
+        <div class="title-small">ГЛАВА ${chapterIndex + 1}</div>
+        <div class="title-main">${chapter.title}</div>
+        <div class="title-sub">${chapter.subtitle}</div>
+    `;
+
+    titleScreen.classList.add("show");
+
+    setTimeout(() => {
+        titleScreen.classList.add("hide");
+
+        setTimeout(() => {
+            titleScreen.classList.remove("show", "hide");
+            dialogueWrap.style.opacity = "1";
+            dialogueWrap.classList.remove("typing-in");
+            void dialogueWrap.offsetWidth;
+            dialogueWrap.classList.add("typing-in");
+
+            currentStory = chapter.story;
+            index = 0;
+            showLine();
+        }, 1000);
+
+    }, 2400);
+}
+
+function chooseAnswer(answer) {
+    if (!waitingForChoice) return;
+
+    waitingForChoice = false;
+    choices.style.display = "none";
+    nextButton.style.display = "block";
+
+    if (answer === "Да") {
+        typeText("Ты улыбнулась и ответила: «Да». И в эту секунду я понял, что теперь мы действительно вместе. ❤️");
+    } else {
+        typeText("И тут я услышал твои слова: «Я согласна». Именно этот ответ я запомню надолго. ❤️");
+    }
+
+    index = currentStory.length;
+}
+
+function next() {
+    if (waitingForChoice) return;
+
+    if (typing) {
+        clearInterval(typingTimer);
+        storyText.textContent = currentText;
+        typing = false;
+        return;
+    }
+
+    // Показываем выбор после вопроса
+    if (
+        currentStory === chapters[2].story &&
+        index === currentStory.length - 1
+    ) {
+        waitingForChoice = true;
+        choices.style.display = "flex";
+        nextButton.style.display = "none";
+        return;
+    }
+
+    index++;
+
+    if (index < currentStory.length) {
+        showLine();
+        return;
+    }
+
+    if (currentStory === intro) {
+        unlockedChapter = 0;
+        showMap();
+        return;
+    }
+
+    unlockedChapter = Math.max(unlockedChapter, chapterIndex + 1);
+
+    if (chapterIndex === chapters.length - 1) {
+        dialogueWrap.style.opacity = "0";
+        endingScreen.classList.add("visible");
+        return;
+    }
+
+    showChapterTransition();
+}
+
+nextButton.addEventListener("click", next);
+
+document.addEventListener("keydown", (event) => {
+    if ((event.code === "Space" || event.code === "Enter") &&
+        mainMenu.classList.contains("hidden") &&
+        !mapScreen.classList.contains("visible") &&
+        !endingScreen.classList.contains("visible")) {
+        event.preventDefault();
+        next();
+    }
+});
+
+</script>
+
+</body>
+</html>
